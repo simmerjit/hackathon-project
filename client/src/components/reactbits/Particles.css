@@ -1,0 +1,13 @@
+/* Particles Container */
+.particles-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.particles-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+}

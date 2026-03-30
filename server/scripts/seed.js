@@ -1,0 +1,383 @@
+require('dotenv').config();
+const mongoose = require('mongoose');
+const Course = require('../models/Course');
+const connectDB = require('../config/db');
+
+const courses = [
+  // ========== BCA SUBJECTS ==========
+  {
+    title: 'Operating Systems Complete Course',
+    description: 'Master OS concepts: process management, memory management, file systems, deadlocks, and scheduling algorithms. Essential for BCA exams and placements.',
+    category: 'BCA',
+    thumbnail: 'https://img.youtube.com/vi/yK1uBHPdp30/maxresdefault.jpg',
+    difficulty: 'Intermediate',
+    instructor: 'Gate Smashers',
+    totalDuration: '8h 30m',
+    enrolledCount: 12500,
+    rating: 4.8,
+    tags: ['OS', 'Operating System', 'BCA', 'Process', 'Memory Management'],
+    videos: [
+      { title: 'Introduction to Operating Systems', youtubeId: 'yK1uBHPdp30', duration: '14:22' },
+      { title: 'Process Management & PCB', youtubeId: '2h3ZP47-obc', duration: '18:45' },
+      { title: 'CPU Scheduling Algorithms (FCFS, SJF)', youtubeId: 'EWkQl0n0w5M', duration: '22:10' },
+      { title: 'Deadlock Detection and Prevention', youtubeId: 'Pu2G7uXiXoE', duration: '19:33' },
+      { title: 'Memory Management & Paging', youtubeId: '_H-xnb3ZghI', duration: '25:41' },
+    ],
+  },
+  {
+    title: 'DBMS - Database Management System',
+    description: 'Complete DBMS course covering ER diagrams, normalization (1NF to BCNF), SQL queries, transactions, and indexing. Must for BCA students.',
+    category: 'BCA',
+    thumbnail: 'https://img.youtube.com/vi/kBdlM6hNDAE/maxresdefault.jpg',
+    difficulty: 'Intermediate',
+    instructor: 'Gate Smashers',
+    totalDuration: '10h 20m',
+    enrolledCount: 15800,
+    rating: 4.9,
+    tags: ['DBMS', 'Database', 'SQL', 'BCA', 'Normalization'],
+    videos: [
+      { title: 'Introduction to DBMS', youtubeId: 'kBdlM6hNDAE', duration: '12:30' },
+      { title: 'ER Diagram and Design', youtubeId: 'ztHopE5Wnpc', duration: '20:15' },
+      { title: 'Relational Model & Keys', youtubeId: 'hRulZhTtUTg', duration: '16:42' },
+      { title: 'SQL Queries - SELECT, JOIN, GROUP BY', youtubeId: 'HXV3zeQKqGY', duration: '35:20' },
+      { title: 'Normalization 1NF 2NF 3NF BCNF', youtubeId: 'xoTyrdT9SZI', duration: '28:55' },
+      { title: 'Transactions and ACID Properties', youtubeId: 'pomxJOFVcQs', duration: '18:10' },
+    ],
+  },
+  {
+    title: 'Computer Networks Complete Course',
+    description: 'OSI Model, TCP/IP, protocols (HTTP, FTP, DNS), IP addressing and subnetting, routing algorithms. Complete guide for BCA networking exam.',
+    category: 'BCA',
+    thumbnail: 'https://img.youtube.com/vi/qiQR5rTSshw/maxresdefault.jpg',
+    difficulty: 'Intermediate',
+    instructor: 'Gate Smashers',
+    totalDuration: '7h 45m',
+    enrolledCount: 11200,
+    rating: 4.7,
+    tags: ['Networks', 'Computer Network', 'BCA', 'OSI', 'TCP/IP'],
+    videos: [
+      { title: 'Introduction to Computer Networks', youtubeId: 'qiQR5rTSshw', duration: '15:20' },
+      { title: 'OSI Model - All 7 Layers Explained', youtubeId: 'vv4y_uOneC0', duration: '22:35' },
+      { title: 'TCP/IP Protocol Suite', youtubeId: 'PpsEaqJV_A0', duration: '18:50' },
+      { title: 'IP Addressing and Subnetting', youtubeId: 'ecCuyq-Wprc', duration: '30:12' },
+      { title: 'Routing Algorithms - Dijkstra & Bellman-Ford', youtubeId: 'syk-SCBjTF0', duration: '24:45' },
+    ],
+  },
+  {
+    title: 'Discrete Mathematics for BCA',
+    description: 'Set theory, relations, functions, graph theory, logic, and combinatorics. Complete BCA Math curriculum with solved examples.',
+    category: 'BCA',
+    thumbnail: 'https://img.youtube.com/vi/p2b2Vb-cYCs/maxresdefault.jpg',
+    difficulty: 'Beginner',
+    instructor: 'Neso Academy',
+    totalDuration: '12h 00m',
+    enrolledCount: 9800,
+    rating: 4.6,
+    tags: ['Math', 'Discrete Mathematics', 'BCA', 'Set Theory', 'Graph Theory'],
+    videos: [
+      { title: 'Sets - Introduction and Operations', youtubeId: 'p2b2Vb-cYCs', duration: '16:30' },
+      { title: 'Relations and Functions', youtubeId: 'b2LnS6HkWlo', duration: '20:45' },
+      { title: 'Propositional Logic', youtubeId: 'fjRiZYBtT20', duration: '18:20' },
+      { title: 'Graph Theory Basics', youtubeId: '5hPfm_uqXmw', duration: '22:15' },
+      { title: 'Counting and Combinatorics', youtubeId: 'MJBgnsBckg0', duration: '25:40' },
+    ],
+  },
+
+  // ========== WEB DEVELOPMENT ==========
+  {
+    title: 'HTML & CSS - Complete Web Design',
+    description: 'Build stunning websites from scratch. Learn HTML5 semantic elements, CSS3 animations, Flexbox, Grid, and responsive design.',
+    category: 'Web Development',
+    thumbnail: 'https://img.youtube.com/vi/G3e-cpL7ofc/maxresdefault.jpg',
+    difficulty: 'Beginner',
+    instructor: 'SuperSimpleDev',
+    totalDuration: '6h 30m',
+    enrolledCount: 28000,
+    rating: 4.9,
+    tags: ['HTML', 'CSS', 'Web Design', 'Responsive', 'Flexbox'],
+    videos: [
+      { title: 'HTML Basics - Structure of a Web Page', youtubeId: 'G3e-cpL7ofc', duration: '40:15' },
+      { title: 'CSS Fundamentals - Selectors and Properties', youtubeId: 'yfoY53QXEnI', duration: '35:22' },
+      { title: 'CSS Flexbox - Complete Guide', youtubeId: 'K74l26pE4YA', duration: '28:45' },
+      { title: 'CSS Grid Layout Masterclass', youtubeId: '9zBsdzdE4sM', duration: '32:10' },
+      { title: 'Responsive Design and Media Queries', youtubeId: 'srvUrASNj0s', duration: '24:55' },
+    ],
+  },
+  {
+    title: 'JavaScript Complete Course',
+    description: 'From variables to ES6, DOM manipulation, events, async/await, Promises, and modern JS patterns. The only JS course you need.',
+    category: 'Web Development',
+    thumbnail: 'https://img.youtube.com/vi/PkZNo7MFNFg/maxresdefault.jpg',
+    difficulty: 'Beginner',
+    instructor: 'freeCodeCamp',
+    totalDuration: '8h 00m',
+    enrolledCount: 45000,
+    rating: 4.8,
+    tags: ['JavaScript', 'JS', 'ES6', 'DOM', 'Async'],
+    videos: [
+      { title: 'JavaScript Basics - Variables & Data Types', youtubeId: 'PkZNo7MFNFg', duration: '66:00' },
+      { title: 'Functions, Scope and Closures', youtubeId: 'aXOChLn5ZdQ', duration: '28:30' },
+      { title: 'DOM Manipulation and Events', youtubeId: 'y17RuWkWdn8', duration: '32:45' },
+      { title: 'ES6+ Features - Arrow Functions, Destructuring', youtubeId: 'NCwa_xi0Uuc', duration: '25:20' },
+      { title: 'Promises and Async/Await', youtubeId: 'PoRJizFvM7s', duration: '30:15' },
+    ],
+  },
+  {
+    title: 'React JS - Complete Guide',
+    description: 'Learn React from zero. Components, props, state, hooks (useState, useEffect, useContext), React Router, and building real projects.',
+    category: 'Web Development',
+    thumbnail: 'https://img.youtube.com/vi/bMknfKXIFA8/maxresdefault.jpg',
+    difficulty: 'Intermediate',
+    instructor: 'Scrimba',
+    totalDuration: '11h 15m',
+    enrolledCount: 38000,
+    rating: 4.9,
+    tags: ['React', 'ReactJS', 'Hooks', 'Components', 'Frontend'],
+    videos: [
+      { title: 'React Introduction & Setup', youtubeId: 'bMknfKXIFA8', duration: '60:00' },
+      { title: 'Components, Props and JSX', youtubeId: 'Tn6-PIqc4UM', duration: '32:20' },
+      { title: 'useState and useEffect Hooks', youtubeId: 'O6P86uwfdR0', duration: '28:45' },
+      { title: 'React Router - Navigation', youtubeId: 'Ul3y1LXxzdU', duration: '24:15' },
+      { title: 'Context API and useContext', youtubeId: 'lhMKvyLRWo0', duration: '22:30' },
+      { title: 'Building a Full React Project', youtubeId: 'b9eMGE7QtTk', duration: '45:00' },
+    ],
+  },
+  {
+    title: 'Node.js & Express - Backend Development',
+    description: 'Build scalable REST APIs with Node.js and Express. Middleware, routing, authentication, file uploads, and MongoDB integration.',
+    category: 'Web Development',
+    thumbnail: 'https://img.youtube.com/vi/Oe421EPjeBE/maxresdefault.jpg',
+    difficulty: 'Intermediate',
+    instructor: 'Traversy Media',
+    totalDuration: '9h 45m',
+    enrolledCount: 22000,
+    rating: 4.7,
+    tags: ['Node.js', 'Express', 'Backend', 'REST API', 'Server'],
+    videos: [
+      { title: 'Node.js Introduction and Setup', youtubeId: 'Oe421EPjeBE', duration: '30:20' },
+      { title: 'Express.js Fundamentals', youtubeId: 'L72fhGm1tfE', duration: '28:45' },
+      { title: 'REST API Design with Express', youtubeId: 'pKd0Rpw7O48', duration: '35:10' },
+      { title: 'Authentication with JWT', youtubeId: '7nafaH9SddU', duration: '32:30' },
+      { title: 'MongoDB with Mongoose', youtubeId: 'vjf774RKrLc', duration: '26:15' },
+    ],
+  },
+  {
+    title: 'MERN Stack Full-Stack Development',
+    description: 'Build a complete full-stack application using MongoDB, Express, React, and Node.js. From concept to deployment.',
+    category: 'Web Development',
+    thumbnail: 'https://img.youtube.com/vi/7CqJlxBYj-M/maxresdefault.jpg',
+    difficulty: 'Advanced',
+    instructor: 'Brad Traversy',
+    totalDuration: '15h 20m',
+    enrolledCount: 31000,
+    rating: 4.8,
+    tags: ['MERN', 'Full Stack', 'MongoDB', 'React', 'Node.js'],
+    videos: [
+      { title: 'MERN Stack Overview and Setup', youtubeId: '7CqJlxBYj-M', duration: '45:00' },
+      { title: 'Building the Backend API', youtubeId: 'mkdEtt9HMVY', duration: '52:20' },
+      { title: 'React Frontend and API Integration', youtubeId: 'w7ejDZ8SWO', duration: '48:15' },
+      { title: 'JWT Authentication End to End', youtubeId: 'enopDX9uArs', duration: '35:40' },
+      { title: 'Deployment to Production', youtubeId: 'KEzD09pHGEY', duration: '30:25' },
+    ],
+  },
+  {
+    title: 'Tailwind CSS - Utility-First Styling',
+    description: 'Master Tailwind CSS from basics to advanced. Build modern UIs, dark mode, animations, and complete responsive pages.',
+    category: 'Web Development',
+    thumbnail: 'https://img.youtube.com/vi/UBOj6rqRUME/maxresdefault.jpg',
+    difficulty: 'Beginner',
+    instructor: 'Traversy Media',
+    totalDuration: '4h 30m',
+    enrolledCount: 18000,
+    rating: 4.7,
+    tags: ['Tailwind', 'CSS', 'UI Design', 'Responsive', 'Dark Mode'],
+    videos: [
+      { title: 'Tailwind CSS Introduction', youtubeId: 'UBOj6rqRUME', duration: '35:20' },
+      { title: 'Layout with Flexbox and Grid in Tailwind', youtubeId: 'MAtaT8BZEAo', duration: '28:45' },
+      { title: 'Dark Mode and Theming', youtubeId: 'N5wpD9Ov_To', duration: '22:10' },
+      { title: 'Building a Complete UI with Tailwind', youtubeId: 'dFgzHOX84xQ', duration: '40:30' },
+    ],
+  },
+
+  // ========== DSA ==========
+  {
+    title: 'Data Structures - Complete Guide',
+    description: 'Master Arrays, Linked Lists, Stacks, Queues, Trees, Graphs, and Hash Maps. With implementations and problem-solving techniques.',
+    category: 'DSA',
+    thumbnail: 'https://img.youtube.com/vi/RBSGKlAvoiM/maxresdefault.jpg',
+    difficulty: 'Beginner',
+    instructor: 'freeCodeCamp',
+    totalDuration: '8h 00m',
+    enrolledCount: 42000,
+    rating: 4.9,
+    tags: ['DSA', 'Data Structures', 'Arrays', 'Trees', 'Graphs'],
+    videos: [
+      { title: 'Data Structures Introduction', youtubeId: 'RBSGKlAvoiM', duration: '66:00' },
+      { title: 'Arrays and Dynamic Arrays', youtubeId: 'QJNwK2uJyGs', duration: '22:30' },
+      { title: 'Linked Lists - Singly and Doubly', youtubeId: 'Hj_rA0dhr2I', duration: '28:45' },
+      { title: 'Stacks and Queues', youtubeId: 'wjI1WNcIntg', duration: '20:15' },
+      { title: 'Binary Trees and BST', youtubeId: 'fAAZixBzIAI', duration: '35:20' },
+      { title: 'Hash Tables and Hash Maps', youtubeId: 'rvdJDijO2Ro', duration: '18:40' },
+    ],
+  },
+  {
+    title: 'Algorithms - Sorting and Searching',
+    description: 'Bubble, Selection, Insertion, Merge, Quick Sort explained with animations. Binary Search, KMP, and advanced searches.',
+    category: 'DSA',
+    thumbnail: 'https://img.youtube.com/vi/kPRA0W1kECg/maxresdefault.jpg',
+    difficulty: 'Intermediate',
+    instructor: 'Michael Sambol',
+    totalDuration: '5h 30m',
+    enrolledCount: 28000,
+    rating: 4.7,
+    tags: ['Sorting', 'Algorithms', 'Binary Search', 'DSA'],
+    videos: [
+      { title: 'Bubble Sort - Explained and Implemented', youtubeId: 'xli_FI7CuzA', duration: '12:00' },
+      { title: 'Merge Sort - Divide and Conquer', youtubeId: 'qInXNtKaf4Q', duration: '15:30' },
+      { title: 'Quick Sort - Partition Strategy', youtubeId: '7h1s2SojIRw', duration: '14:20' },
+      { title: 'Binary Search - Complete Guide', youtubeId: 'P3YID7liBug', duration: '20:45' },
+      { title: 'Sorting Algorithm Comparison', youtubeId: 'kPRA0W1kECg', duration: '18:10' },
+    ],
+  },
+  {
+    title: 'Dynamic Programming Masterclass',
+    description: 'Conquer DP from scratch: recursion, memoization, tabulation. Solve 20+ classic problems including Knapsack, LCS, LIS, Coin Change.',
+    category: 'DSA',
+    thumbnail: 'https://img.youtube.com/vi/oBt53YbR9Kk/maxresdefault.jpg',
+    difficulty: 'Advanced',
+    instructor: 'Neetcode',
+    totalDuration: '7h 45m',
+    enrolledCount: 25000,
+    rating: 4.8,
+    tags: ['DP', 'Dynamic Programming', 'DSA', 'Algorithms'],
+    videos: [
+      { title: 'Introduction to Dynamic Programming', youtubeId: 'oBt53YbR9Kk', duration: '60:00' },
+      { title: '0/1 Knapsack Problem', youtubeId: 'mGfK-j9gAQA', duration: '22:30' },
+      { title: 'Longest Common Subsequence (LCS)', youtubeId: 'ASoaQq66foQ', duration: '18:45' },
+      { title: 'Coin Change Problem', youtubeId: 'H9bfqozjoqs', duration: '20:10' },
+      { title: 'Longest Increasing Subsequence (LIS)', youtubeId: '22s1xxRvy28', duration: '24:30' },
+    ],
+  },
+  {
+    title: 'Graph Algorithms - BFS, DFS, Dijkstra',
+    description: 'Graph representation, BFS, DFS, Shortest Path (Dijkstra, Bellman-Ford), Minimum Spanning Tree, Topological Sort.',
+    category: 'DSA',
+    thumbnail: 'https://img.youtube.com/vi/tWVWeAqZ0WU/maxresdefault.jpg',
+    difficulty: 'Advanced',
+    instructor: 'William Fiset',
+    totalDuration: '9h 20m',
+    enrolledCount: 19000,
+    rating: 4.8,
+    tags: ['Graphs', 'BFS', 'DFS', 'Dijkstra', 'DSA'],
+    videos: [
+      { title: 'Graph Theory Introduction', youtubeId: 'tWVWeAqZ0WU', duration: '66:00' },
+      { title: 'BFS - Breadth First Search', youtubeId: 'oDqjPvD1Dyw', duration: '20:15' },
+      { title: 'DFS - Depth First Search', youtubeId: 'PMMc4VsIacU', duration: '18:30' },
+      { title: "Dijkstra's Shortest Path", youtubeId: '_lHSawdgXpI', duration: '28:45' },
+      { title: "Kruskal's MST Algorithm", youtubeId: 'JZBQLXgSGfs', duration: '22:10' },
+    ],
+  },
+
+  // ========== AI/ML ==========
+  {
+    title: 'Python for Machine Learning',
+    description: 'Learn Python with NumPy, Pandas, and Matplotlib. Data manipulation, visualization, and preparation for ML models.',
+    category: 'AI/ML',
+    thumbnail: 'https://img.youtube.com/vi/LHBE6Q9XlzI/maxresdefault.jpg',
+    difficulty: 'Beginner',
+    instructor: 'freeCodeCamp',
+    totalDuration: '10h 00m',
+    enrolledCount: 32000,
+    rating: 4.8,
+    tags: ['Python', 'NumPy', 'Pandas', 'AI/ML', 'Data Science'],
+    videos: [
+      { title: 'Python Basics for Data Science', youtubeId: 'LHBE6Q9XlzI', duration: '66:00' },
+      { title: 'NumPy - Arrays and Operations', youtubeId: 'QUT1VHiLmmI', duration: '35:20' },
+      { title: 'Pandas - DataFrames and Analysis', youtubeId: 'vmEHCJofslg', duration: '40:15' },
+      { title: 'Matplotlib - Data Visualization', youtubeId: 'cTJBJH8hacc', duration: '30:45' },
+      { title: 'Data Preprocessing for ML', youtubeId: 'r-uOLxNrNk8', duration: '25:30' },
+    ],
+  },
+  {
+    title: 'Machine Learning Algorithms',
+    description: 'Supervised and unsupervised learning. Linear/Logistic Regression, SVM, Decision Trees, K-Means with scikit-learn.',
+    category: 'AI/ML',
+    thumbnail: 'https://img.youtube.com/vi/mea_z_X7C8Y/maxresdefault.jpg',
+    difficulty: 'Intermediate',
+    instructor: 'Sentdex',
+    totalDuration: '8h 30m',
+    enrolledCount: 24000,
+    rating: 4.7,
+    tags: ['Machine Learning', 'Scikit-learn', 'Regression', 'Classification', 'AI/ML'],
+    videos: [
+      { title: 'Machine Learning Introduction', youtubeId: 'mea_z_X7C8Y', duration: '22:30' },
+      { title: 'Linear Regression from Scratch', youtubeId: 'NUXdtN1W1FE', duration: '28:45' },
+      { title: 'Logistic Regression and Classification', youtubeId: 'yIYKR4sgzI8', duration: '25:20' },
+      { title: 'Decision Trees and Random Forest', youtubeId: 'PHxYNGo8NcI', duration: '30:15' },
+      { title: 'K-Means Clustering', youtubeId: 'EItlUEPCIzM', duration: '20:40' },
+    ],
+  },
+  {
+    title: 'Deep Learning and Neural Networks',
+    description: 'Build neural networks with TensorFlow/Keras. Perceptrons, CNNs, RNNs, backpropagation, and real-world projects.',
+    category: 'AI/ML',
+    thumbnail: 'https://img.youtube.com/vi/VyWAvY2CF9c/maxresdefault.jpg',
+    difficulty: 'Advanced',
+    instructor: '3Blue1Brown',
+    totalDuration: '12h 00m',
+    enrolledCount: 20000,
+    rating: 4.9,
+    tags: ['Deep Learning', 'Neural Networks', 'TensorFlow', 'CNN', 'AI/ML'],
+    videos: [
+      { title: 'Neural Networks from Scratch', youtubeId: 'VyWAvY2CF9c', duration: '40:00' },
+      { title: 'Backpropagation Explained', youtubeId: 'Ilg3gGewQ5U', duration: '35:20' },
+      { title: 'CNNs for Computer Vision', youtubeId: 'YRhxdVk_sIs', duration: '45:15' },
+      { title: 'RNNs and LSTM Networks', youtubeId: 'WCUNFb-pAoc', duration: '38:30' },
+      { title: 'Building AI Projects with TensorFlow', youtubeId: '6g4O5UOH304', duration: '50:45' },
+    ],
+  },
+  {
+    title: 'Natural Language Processing (NLP)',
+    description: 'Text processing, sentiment analysis, word embeddings, transformers, and BERT. Complete NLP for beginners.',
+    category: 'AI/ML',
+    thumbnail: 'https://img.youtube.com/vi/8rXD5-xhemo/maxresdefault.jpg',
+    difficulty: 'Advanced',
+    instructor: 'Stanford NLP',
+    totalDuration: '9h 15m',
+    enrolledCount: 16000,
+    rating: 4.7,
+    tags: ['NLP', 'Text Processing', 'Transformers', 'BERT', 'AI/ML'],
+    videos: [
+      { title: 'NLP Introduction and Text Preprocessing', youtubeId: '8rXD5-xhemo', duration: '35:20' },
+      { title: 'Sentiment Analysis Project', youtubeId: 'QpzMWQvxXwk', duration: '30:45' },
+      { title: 'Word Embeddings - Word2Vec, GloVe', youtubeId: 'viZrOnJclY0', duration: '28:15' },
+      { title: 'Transformer Architecture Explained', youtubeId: '4Bdc55j80l8', duration: '40:30' },
+      { title: 'BERT and Fine-tuning', youtubeId: 'x66kkDnbzi4', duration: '35:00' },
+    ],
+  },
+];
+
+const seed = async () => {
+  await connectDB();
+  try {
+    await Course.deleteMany({});
+    console.log('🗑️  Cleared existing courses');
+    const created = await Course.insertMany(courses);
+    console.log(`✅ Seeded ${created.length} courses successfully!`);
+    console.log('📚 Categories:');
+    const bca = created.filter(c => c.category === 'BCA').length;
+    const webDev = created.filter(c => c.category === 'Web Development').length;
+    const dsa = created.filter(c => c.category === 'DSA').length;
+    const ai = created.filter(c => c.category === 'AI/ML').length;
+    console.log(`  - BCA: ${bca} courses`);
+    console.log(`  - Web Development: ${webDev} courses`);
+    console.log(`  - DSA: ${dsa} courses`);
+    console.log(`  - AI/ML: ${ai} courses`);
+    process.exit(0);
+  } catch (err) {
+    console.error('❌ Seed error:', err);
+    process.exit(1);
+  }
+};
+
+seed();
